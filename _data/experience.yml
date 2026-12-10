@@ -1,1 +1,26 @@
-[]
+- start: "2025-09"
+  end: ""
+  kind: {zh: "教育", en: "Education"}
+  title: {zh: "硕士研究生（密码 · 交叉学科）", en: "M.S. Student in Cryptography (Interdisciplinary)"}
+  organization: {zh: "南京工程学院 · 计算机工程学院、人工智能学院", en: "Nanjing Institute of Technology · School of Computer Engineering & School of AI"}
+  summary:
+    zh: "研究方向包括知识工程、知识图谱、时序机器学习与智能体决策。"
+    en: "Research focus on knowledge engineering, knowledge graphs, temporal machine learning, and agent decision-making."
+
+- start: "2024"
+  end: ""
+  kind: {zh: "工程实践", en: "Engineering"}
+  title: {zh: "自动化保险产品预填报 RPA 系统研发", en: "Automated Insurance Product Pre-filing RPA System"}
+  organization: {zh: "某保险业务公司（项目合作）", en: "Insurance Industry Project"}
+  summary:
+    zh: "参与自动化保险产品预填报 RPA 系统的设计与搭建：负责 RPA 脚本开发与网页 DOM 解析定位，参与设计基于 JSON 交互格式的 RPA 脚本编写体系及底层 JSON 语法识别，并完成数据采集、图片验证码识别算法开发以及网页防自动化登录校验的分析与适配。"
+    en: "Contributed to building an automated RPA pre-filing system for insurance products: developed RPA scripts and DOM parsing/element-locating pipelines, co-designed a JSON-based RPA scripting format and parser, built web data collection workflows, and developed image verification algorithms alongside anti-bot login analysis."
+
+- start: "2021-09"
+  end: "2025-06"
+  kind: {zh: "教育", en: "Education"}
+  title: {zh: "本科（计算机科学与技术）", en: "B.Eng. Student"}
+  organization: {zh: "南京工程学院 · 计算机工程学院", en: "Nanjing Institute of Technology · School of Computer Engineering"}
+  summary:
+    zh: "完成计算机专业基础课程学习，并开始接触时序机器学习与知识图谱相关研究。"
+    en: "Completed undergraduate studies in computer engineering and began exploring temporal machine learning and knowledge graphs."

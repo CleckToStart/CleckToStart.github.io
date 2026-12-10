@@ -37,16 +37,6 @@
   {% if item.stack %}<ul class="tags">{% for technology in item.stack %}<li>{{ technology }}</li>{% endfor %}</ul>{% endif %}
 </article>
 {% endmacro %}
-{% macro feature(key, title, subtitle) %}
-<div class="feature">
-  <header class="feature-heading">
-    <span class="feature-icon {{ key }}" aria-hidden="true"><i></i></span>
-    <div><h3>{{ title }}</h3><p>{{ subtitle }}</p></div>
-    <a class="feature-link" href="{{ href(key) }}" aria-label="{{ title }} · {{ tr('查看全部', 'View all') }}"><span class="chevron"></span></a>
-  </header>
-  {{ caller() }}
-</div>
-{% endmacro %}
 {% set page_title = text(detail.title if detail else pages[page].title) %}
 {% set description = text((detail.summary if detail else none) or pages[page].description) %}
 <!doctype html>
@@ -56,7 +46,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ text(config.name) }}{% if page != 'about' %} · {{ page_title }}{% endif %}</title>
   <meta name="description" content="{{ description }}">
-  <meta name="theme-color" content="#f6f7fb">
+  <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="{{ page_title }} · {{ text(config.name) }}">
   <meta property="og:description" content="{{ description }}">
   <meta property="og:type" content="{{ 'article' if detail else 'website' }}">
@@ -72,14 +62,17 @@
   <a class="skip" href="#main">{{ tr('跳到正文', 'Skip to content') }}</a>
   <header class="masthead">
     <div class="shell header-inner">
-      <a class="brand" href="{{ href('about') }}"><span class="brand-icon" aria-hidden="true"><i></i></span>{{ text(config.name) }}</a>
+      <a class="brand" href="{{ href('about') }}">{{ text(config.name) }}</a>
       <nav aria-label="{{ tr('主导航', 'Main navigation') }}">
         {% for key, entry in pages.items() %}
+        {% if key != 'cv' or asset(config.cv) %}
         <a href="{{ href(key) }}"{% if key == page %} aria-current="{{ 'location' if detail else 'page' }}"{% endif %}>{{ text(entry.title) }}</a>
+        {% endif %}
         {% endfor %}
       </nav>
       <a class="language" href="{{ alternate }}" hreflang="{{ 'en' if lang == 'zh' else 'zh-CN' }}" aria-label="{{ tr('切换到英文', 'Switch to Chinese') }}">
         <span class="{{ 'active-language' if lang == 'zh' }}" lang="zh-CN">中</span>
+        <span class="lang-sep">/</span>
         <span class="{{ 'active-language' if lang == 'en' }}" lang="en">EN</span>
       </a>
     </div>
@@ -87,67 +80,92 @@
   <main id="main" class="shell">
     {% if page == 'about' %}
     <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow"><span></span>{{ text(config.profile) }}</p>
-        <h1>{{ text(config.name) }}</h1>
-        <div class="bio prose">{{ pages.about.body | local(lang) | markdown }}</div>
-        <div class="hero-actions">
-          <a class="button primary" href="#selected">{{ tr('查看代表作', 'Explore selected work') }}</a>
-          <a class="button secondary" href="{{ href('cv') }}">{{ tr('英文简历', 'Curriculum Vitae') }}</a>
-          {% if config.email %}<a class="hero-contact" href="mailto:{{ config.email }}">{{ tr('联系我', 'Contact') }}</a>{% endif %}
+      <div class="hero-main">
+        <div class="hero-copy">
+          <p class="eyebrow">{{ text(config.profile) }}</p>
+          <h1>{{ text(config.name) }}</h1>
+          <div class="bio prose">{{ pages.about.body | local(lang) | markdown }}</div>
+          {% if config.topics %}
+          <div class="hero-topics">
+            <span class="topics-label">{{ tr('研究方向：', 'Research: ') }}</span>
+            <ul class="tags">
+              {% for topic in config.topics.values() %}<li>{{ text(topic) }}</li>{% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+          <div class="hero-actions">
+            {% if asset(config.github) %}<a class="button primary" href="{{ asset(config.github) }}">GitHub</a>{% endif %}
+            <a class="button secondary" href="{{ href('publications') }}">{{ tr('学术论文', 'Publications') }}</a>
+            <a class="button secondary" href="{{ href('notes') }}">{{ tr('笔记', 'Notes') }}</a>
+            {% if asset(config.cv) %}<a class="button secondary" href="{{ href('cv') }}">{{ tr('简历', 'CV') }}</a>{% endif %}
+            {% if config.email %}<a class="hero-contact" href="mailto:{{ config.email }}">{{ config.email }}</a>{% endif %}
+          </div>
         </div>
-      </div>
-      <aside class="focus-panel" aria-label="{{ tr('研究方向', 'Research interests') }}">
         {% if asset(config.photo) %}
-        <img class="profile-photo" src="{{ asset(config.photo) }}" alt="{{ text(config.name) }}">
-        {% else %}
-        <div class="focus-art" aria-hidden="true">
-          <div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div>
-          <div class="graph-line line-a"></div><div class="graph-line line-b"></div><div class="graph-line line-c"></div>
-          <span class="node node-core"></span><span class="node node-a"></span><span class="node node-b"></span><span class="node node-c"></span>
+        <div class="hero-avatar">
+          <img class="profile-photo" src="{{ asset(config.photo) }}" alt="{{ text(config.name) }}">
         </div>
         {% endif %}
-        <div class="focus-content">
-          <h2>{{ tr('研究方向', 'Research interests') }}</h2>
-          <ul>
-            {% for topic in config.topics.values() %}<li>{{ text(topic) }}</li>{% endfor %}
-          </ul>
-        </div>
-      </aside>
+      </div>
     </section>
-    <div class="homepage-content">
-      <section id="selected" class="selected">
-        <header class="section-heading">
-          <h2>{{ tr('代表作', 'Selected work') }}</h2>
-        </header>
-        <div class="features">
-          {% call feature('publications', tr('学术论文', 'Publications'), tr('研究问题、方法与实验', 'Questions, methods, and experiments')) %}
-          {% for paper in selected_papers %}{{ paper_card(paper) }}{% else %}{{ empty(tr('精选论文待补充。', 'Selected publications will appear here.')) }}{% endfor %}
-          {% endcall %}
-          {% call feature('projects', tr('工程项目', 'Engineering projects'), tr('系统架构、实现与验证', 'Architecture, implementation, and evaluation')) %}
-          {% for item in selected_projects %}{{ project_card(item) }}{% else %}{{ empty(tr('精选项目待补充。', 'Selected projects will appear here.')) }}{% endfor %}
-          {% endcall %}
-        </div>
-      </section>
-      <section class="news">
-        <header class="section-heading"><h2>{{ tr('最新动态', 'News') }}</h2></header>
-        <div class="news-content">
-          {% for item in news %}
-          <article class="news-item">
-            {% if item.date %}<time datetime="{{ item.date }}">{{ item.date }}</time>{% endif %}
-            <h3 class="item-title">{{ text(item.title) }}</h3>
-            {% if item.body %}<div class="prose">{{ item.body | local(lang) | markdown }}</div>{% endif %}
-          </article>
-          {% else %}
-          <p class="empty">{{ tr('暂无动态。', 'No updates yet.') }}</p>
-          {% endfor %}
-        </div>
-      </section>
-    </div>
+
+    <section id="selected" class="home-section">
+      <header class="section-heading">
+        <h2>{{ tr('代表性论文', 'Selected Publications') }}</h2>
+        <a class="more-link" href="{{ href('publications') }}">{{ tr('全部 →', 'All →') }}</a>
+      </header>
+      <div class="stack-list">
+        {% for paper in selected_papers %}{{ paper_card(paper) }}{% else %}{{ empty(tr('精选论文待补充。', 'Selected publications will appear here.')) }}{% endfor %}
+      </div>
+    </section>
+
+    <section class="home-section">
+      <header class="section-heading">
+        <h2>{{ tr('工程项目', 'Projects') }}</h2>
+        <a class="more-link" href="{{ href('projects') }}">{{ tr('全部 →', 'All →') }}</a>
+      </header>
+      <div class="project-list">
+        {% for item in selected_projects %}{{ project_card(item) }}{% else %}{{ empty(tr('精选项目待补充。', 'Selected projects will appear here.')) }}{% endfor %}
+      </div>
+    </section>
+
+    {% if notes %}
+    <section class="home-section">
+      <header class="section-heading">
+        <h2>{{ tr('最近笔记', 'Recent Notes') }}</h2>
+        <a class="more-link" href="{{ href('notes') }}">{{ tr('全部 →', 'All →') }}</a>
+      </header>
+      <div class="note-list">
+        {% for item in notes[:3] %}
+        <article>
+          <time datetime="{{ item.date }}">{{ item.date }}</time>
+          <h3 class="item-title"><a href="{{ href('notes', item.slug) }}">{{ text(item.title) }}</a></h3>
+          {% if text(item.summary) %}<p>{{ text(item.summary) }}</p>{% endif %}
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if news %}
+    <section class="home-section">
+      <header class="section-heading"><h2>{{ tr('最新动态', 'News') }}</h2></header>
+      <ul class="news-list">
+        {% for item in news %}
+        <li class="news-item">
+          {% if item.date %}<time datetime="{{ item.date }}">{{ item.date }}</time>{% endif %}
+          <div class="news-body">
+            {% if item.body %}<div class="prose">{{ item.body | local(lang) | markdown }}</div>{% else %}<span>{{ text(item.title) }}</span>{% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
     {% else %}
     <div class="inner-page">
       <header class="page-heading">
-        {% if detail %}<a class="back" href="{{ href(page) }}">{{ text(pages[page].title) }}</a>{% endif %}
+        {% if detail %}<a class="back" href="{{ href(page) }}">← {{ text(pages[page].title) }}</a>{% endif %}
         <h1>{{ page_title }}</h1>
         {% if description %}<p>{{ description }}</p>{% endif %}
         {% if detail and detail.date %}<time datetime="{{ detail.date }}">{{ detail.date }}</time>{% endif %}

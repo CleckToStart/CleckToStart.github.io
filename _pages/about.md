@@ -1,19 +1,21 @@
 ---
 title: {zh: "关于我", en: "About"}
 description:
-  zh: "研究方向、代表性成果及工程作品。"
-  en: "Research interests, selected publications, and engineering projects."
+  zh: "赵柞旭的个人学术与工程主页：研究方向、论文、项目与技术笔记。"
+  en: "Personal academic and engineering homepage of Zuoxu Zhao."
 ---
 ## zh
 
-我的研究兴趣聚焦于**大语言模型智能体、知识图谱与自动化软件工程**，尤其关注如何让智能体的推理与执行过程更可靠、可验证，以及如何将结构化知识融入软件开发流程。
+我是**赵柞旭**，目前在**南京工程学院计算机工程学院、人工智能学院**攻读硕士学位（专业：密码（交叉学科），2025 年至今），本科就读于**南京工程学院计算机工程学院**（2021–2025）。
 
-工程上，我关注系统设计、开发者工具与实验复现。这一主页将收录论文、工程项目与技术笔记，涵盖研究问题、实现细节和验证方法。
+我的研究兴趣主要集中在**知识工程、知识图谱、时序机器学习以及智能体（Agent）决策**等方向，关注如何在受限上下文或隐私部署条件下提升结构化知识检索与智能体推理的可靠性与效率。
+
+工程方面，我关注系统工具、自动化工作流与可复现实验。本站收录了我的学术论文、开源项目、工程经历与日常科研笔记。
 
 ## en
 
-My research interests lie at the intersection of **large language model agents, knowledge graphs, and automated software engineering**. I am particularly interested in how agents can make decisions and execute tasks in ways that are reliable, observable, and verifiable. I am also interested in how structured knowledge can support these systems, from the way they retrieve information to the way they use it in software development workflows.
+I am **Zuoxu Zhao**, currently an M.S. student in Cryptography (Interdisciplinary) at the **School of Computer Engineering and School of Artificial Intelligence, Nanjing Institute of Technology** (2025–Present). I received my B.Eng. degree from the **School of Computer Engineering, Nanjing Institute of Technology** (2021–2025).
 
-On the engineering side, I am drawn to system design, developer tooling, and reproducible experimentation. I am interested in the decisions that connect a research idea to an implementation, including how to evaluate a system and document its limitations.
+My research interests include **knowledge engineering, knowledge graphs, temporal machine learning, and agent decision-making**, with a focus on reliable and efficient structured knowledge retrieval and agent reasoning under constrained contexts or private on-premise deployments.
 
-This site will bring together my publications, engineering projects, and technical notes. My academic background, application plans, and contact information will be added as they become available.
+On the engineering side, I am interested in developer tooling, automated workflows, and reproducible experimentation. This site collects my publications, open-source projects, engineering experience, and research notes.

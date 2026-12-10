@@ -45,7 +45,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ text(config.name) }}{% if page != 'about' %} · {{ page_title }}{% endif %}</title>
+  <title>{% if page == 'about' %}{{ text(config.name) }} · {{ tr('个人学术主页', 'Academic Homepage') }}{% else %}{{ page_title }} · {{ text(config.name) }}{% endif %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ asset('assets/img/logo.svg') }}">
   <meta name="description" content="{{ description }}">
   <meta name="theme-color" content="#ffffff">
   <meta property="og:title" content="{{ page_title }} · {{ text(config.name) }}">
@@ -63,7 +64,9 @@
   <a class="skip" href="#main">{{ tr('跳到正文', 'Skip to content') }}</a>
   <header class="masthead">
     <div class="shell header-inner">
-      <a class="brand" href="{{ href('about') }}">{{ text(config.name) }}</a>
+      <a class="brand" href="{{ href('about') }}" aria-label="{{ text(config.name) }}">
+        <img class="brand-logo" src="{{ asset('assets/img/logo.svg') }}" alt="{{ text(config.name) }}">
+      </a>
       <nav aria-label="{{ tr('主导航', 'Main navigation') }}">
         {% for key, entry in pages.items() %}
         {% if key != 'cv' or asset(config.cv) %}
@@ -96,6 +99,7 @@
           {% endif %}
           <div class="hero-actions">
             {% if asset(config.github) %}<a class="button primary" href="{{ asset(config.github) }}">GitHub</a>{% endif %}
+            {% if config.orcid %}<a class="button secondary" href="https://orcid.org/{{ config.orcid }}">ORCID</a>{% endif %}
             <a class="button secondary" href="{{ href('publications') }}">{{ tr('学术论文', 'Publications') }}</a>
             <a class="button secondary" href="{{ href('notes') }}">{{ tr('笔记', 'Notes') }}</a>
             {% if asset(config.cv) %}<a class="button secondary" href="{{ href('cv') }}">{{ tr('简历', 'CV') }}</a>{% endif %}
@@ -252,6 +256,7 @@
       <div class="footer-links">
         {% if config.email %}<a href="mailto:{{ config.email }}">{{ tr('邮箱', 'Email') }}</a>{% endif %}
         {% if asset(config.github) %}<a href="{{ asset(config.github) }}">GitHub</a>{% endif %}
+        {% if config.orcid %}<a href="https://orcid.org/{{ config.orcid }}">ORCID</a>{% endif %}
         {% if config.scholar_id %}<a href="https://scholar.google.com/citations?user={{ config.scholar_id | urlencode }}">Google Scholar</a>{% endif %}
       </div>
       <a href="#top" class="footer-top">{{ tr('返回顶部', 'Back to top') }}</a>

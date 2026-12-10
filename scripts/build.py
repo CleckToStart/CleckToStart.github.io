@@ -103,14 +103,16 @@ def bibliography():
     with source.open(encoding="utf-8") as stream:
         entries = bibtexparser.load(stream, parser=parser).entries
     papers = []
-    internal = {"title_zh", "abstract_zh", "topics", "selected", "pdf", "code", "teaser"}
+    internal = {"title_zh", "abstract_zh", "keywords_zh", "topics", "selected", "pdf", "code", "teaser"}
     for entry in entries:
         citation = bibtexparser.bibdatabase.BibDatabase()
         citation.entries = [{key: value for key, value in entry.items() if key not in internal}]
         paper = {**entry, "key": entry["ID"], "bibtex": BibTexWriter().write(citation).strip()}
         paper["title"] = {"zh": entry.get("title_zh"), "en": entry.get("title", entry["ID"])}
         paper["summary"] = {"zh": entry.get("abstract_zh"), "en": entry.get("abstract")}
-        paper["topics"] = [item.strip() for item in entry.get("topics", "").split(",") if item.strip()]
+        kw_en = [item.strip() for item in re.split(r"[,;]", entry.get("keywords", "")) if item.strip()]
+        kw_zh = [item.strip() for item in re.split(r"[,;，；]", entry.get("keywords_zh", "")) if item.strip()] or kw_en
+        paper["keywords"] = {"zh": kw_zh, "en": kw_en}
         paper["year"] = entry.get("year") or ""
         paper["venue"] = entry.get("journal") or entry.get("booktitle") or entry.get("publisher")
         papers.append(paper)

@@ -2,15 +2,16 @@
 {% macro text(value) -%}{{ value | local(lang) }}{%- endmacro %}
 {% macro empty(label) -%}<p class="empty">{{ label }}</p>{%- endmacro %}
 {% macro paper_card(paper, citation=false) %}
-<article class="paper" data-paper data-topics="{{ paper.topics | join(' ') }}">
+<article class="paper" data-paper>
   {% if asset(paper.teaser) %}<img class="teaser" src="{{ asset(paper.teaser) }}" alt="" loading="lazy">{% endif %}
   <h3 class="item-title">{{ text(paper.title) }}</h3>
   {% if paper.author %}<p class="meta">{{ paper.author | replace(' and ', ' · ') }}</p>{% endif %}
   {% if paper.venue or paper.year %}<p class="venue">{{ [paper.venue, paper.year] | select | join(' · ') }}</p>{% endif %}
   {% if text(paper.summary) %}<p>{{ text(paper.summary) }}</p>{% endif %}
-  {% if paper.topics %}
+  {% set kw_list = paper.keywords[lang] or paper.keywords.en or paper.keywords.zh %}
+  {% if kw_list %}
   <ul class="tags">
-    {% for key in paper.topics if key in config.topics %}<li>{{ text(config.topics[key]) }}</li>{% endfor %}
+    {% for kw in kw_list %}<li>{{ kw }}</li>{% endfor %}
   </ul>
   {% endif %}
   {% if asset(paper.pdf) or asset(paper.code) or asset(paper.url) or citation %}
@@ -179,13 +180,6 @@
       {% if asset(detail.teaser) %}<img class="detail-image" src="{{ asset(detail.teaser) }}" alt="{{ text(detail.teaser_alt) }}">{% endif %}
       <div class="prose article-body">{{ detail.body | local(lang) | markdown }}</div>
       {% elif page == 'publications' %}
-      {% if groups and config.topics %}
-      <div class="filters" hidden aria-label="{{ tr('按研究方向筛选', 'Filter by research area') }}">
-        <button type="button" data-filter="" aria-pressed="true">{{ tr('全部方向', 'All areas') }}</button>
-        {% for key, topic in config.topics.items() %}<button type="button" data-filter="{{ key }}" aria-pressed="false">{{ text(topic) }}</button>{% endfor %}
-      </div>
-      <p class="empty" data-no-matches role="status" hidden>{{ tr('这一研究方向暂无论文。', 'No publications in this research area yet.') }}</p>
-      {% endif %}
       {% for year, papers in groups.items() %}
       <section class="year-group" data-year>
         <h2>{{ year or tr('年份待补充', 'Year pending') }}</h2>

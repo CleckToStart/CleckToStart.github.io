@@ -197,16 +197,38 @@
         {% for item in projects %}{{ project_card(item) }}{% else %}{{ empty(tr('工程项目待补充。', 'Engineering projects will appear here.')) }}{% endfor %}
       </div>
       {% elif page == 'experience' %}
-      <ol class="timeline">
-        {% for item in experience %}
-        <li>
-          <p class="meta">{{ item.start }}{% if item.start %} – {{ item.end or tr('至今', 'Present') }}{% endif %}{% if item.kind %} · {{ text(item.kind) }}{% endif %}</p>
-          <h2 class="item-title">{{ text(item.title) }}</h2>
-          {% if item.organization %}<p class="venue">{{ text(item.organization) }}</p>{% endif %}
-          {% if item.summary %}<div class="prose">{{ item.summary | local(lang) | markdown }}</div>{% endif %}
-        </li>
-        {% endfor %}
-      </ol>
+      {% set edu_items = experience | selectattr('category', 'equalto', 'education') | list %}
+      {% set work_items = experience | rejectattr('category', 'equalto', 'education') | list %}
+      {% if edu_items %}
+      <section class="exp-section">
+        <h2 class="exp-heading">{{ tr('教育经历', 'Education') }}</h2>
+        <ol class="timeline">
+          {% for item in edu_items %}
+          <li>
+            <p class="meta">{{ item.start }}{% if item.start %} – {{ item.end or tr('至今', 'Present') }}{% endif %}{% if item.kind %} · {{ text(item.kind) }}{% endif %}</p>
+            <h3 class="item-title">{{ text(item.title) }}</h3>
+            {% if item.organization %}<p class="venue">{{ text(item.organization) }}</p>{% endif %}
+            {% if item.summary %}<div class="prose">{{ item.summary | local(lang) | markdown }}</div>{% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+      {% if work_items %}
+      <section class="exp-section">
+        <h2 class="exp-heading">{{ tr('工作与工程经历', 'Work & Engineering Experience') }}</h2>
+        <ol class="timeline">
+          {% for item in work_items %}
+          <li>
+            <p class="meta">{{ item.start }}{% if item.start %} – {{ item.end or tr('至今', 'Present') }}{% endif %}{% if item.kind %} · {{ text(item.kind) }}{% endif %}</p>
+            <h3 class="item-title">{{ text(item.title) }}</h3>
+            {% if item.organization %}<p class="venue">{{ text(item.organization) }}</p>{% endif %}
+            {% if item.summary %}<div class="prose">{{ item.summary | local(lang) | markdown }}</div>{% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% endif %}
       {% if not experience %}{{ empty(tr('科研、工作及学术服务经历待补充。', 'Research, work, and academic service will appear here.')) }}{% endif %}
       {% elif page == 'notes' %}
       <div class="note-list">

@@ -108,6 +108,8 @@ h1 {
 .prose strong { color: var(--ink); font-weight: 600; }
 .prose a { color: var(--brand); text-decoration: underline; text-underline-offset: .18em; }
 .bio { max-width: 68ch; font-size: 1rem; }
+.bio ul { margin: .9em 0 0; padding-left: 1.25em; }
+.bio li + li { margin-top: .45em; }
 
 .hero-topics {
   display: flex;
@@ -320,6 +322,8 @@ time { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-num
 .article-body table { display: block; overflow: auto; border-collapse: collapse; margin: 1em 0; }
 .article-body td, .article-body th { border: 1px solid var(--line); padding: 6px 10px; }
 
+.exp-section + .exp-section { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line); }
+.exp-heading { font-size: 1.15rem; font-weight: 650; margin-bottom: 18px; }
 .timeline { list-style: none; padding: 0; margin: 0; }
 .timeline li {
   position: relative;

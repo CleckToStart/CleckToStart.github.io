@@ -64,8 +64,8 @@
   <a class="skip" href="#main">{{ tr('跳到正文', 'Skip to content') }}</a>
   <header class="masthead">
     <div class="shell header-inner">
-      <a class="brand" href="{{ href('about') }}" aria-label="{{ text(config.name) }}">
-        <img class="brand-logo" src="{{ asset('assets/img/logo.svg') }}" alt="{{ text(config.name) }}">
+      <a class="brand" href="{{ href('about') }}">
+        {{ tr('欢迎来到我的个人页面', 'Welcome to My Homepage') }}
       </a>
       <nav aria-label="{{ tr('主导航', 'Main navigation') }}">
         {% for key, entry in pages.items() %}

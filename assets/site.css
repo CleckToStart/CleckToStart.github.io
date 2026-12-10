@@ -110,7 +110,17 @@ h1 {
   line-height: 1.25;
   letter-spacing: -.02em;
 }
-.hero h1 { margin-bottom: 18px; }
+.hero h1 { margin-bottom: 10px; }
+.hero-email {
+  color: var(--muted);
+  font-size: .95rem;
+  margin-bottom: 18px;
+}
+.hero-email a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
 
 .prose { color: var(--body); overflow-wrap: anywhere; }
 .prose p + p { margin-top: .85em; }

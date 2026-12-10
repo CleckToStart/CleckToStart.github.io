@@ -88,6 +88,9 @@
         <div class="hero-copy">
           <p class="eyebrow">{{ text(config.profile) }}</p>
           <h1>{{ text(config.name) }}</h1>
+          {% if config.email %}
+          <p class="hero-email">{{ tr('联系方式：', 'Contact: ') }}<a href="mailto:{{ config.email }}">{{ config.email }}</a></p>
+          {% endif %}
           <div class="bio prose">{{ pages.about.body | local(lang) | markdown }}</div>
           {% if config.topics %}
           <div class="hero-topics">
@@ -100,10 +103,7 @@
           <div class="hero-actions">
             {% if asset(config.github) %}<a class="button primary" href="{{ asset(config.github) }}">GitHub</a>{% endif %}
             {% if config.orcid %}<a class="button secondary" href="https://orcid.org/{{ config.orcid }}">ORCID</a>{% endif %}
-            <a class="button secondary" href="{{ href('publications') }}">{{ tr('学术论文', 'Publications') }}</a>
-            <a class="button secondary" href="{{ href('notes') }}">{{ tr('笔记', 'Notes') }}</a>
             {% if asset(config.cv) %}<a class="button secondary" href="{{ href('cv') }}">{{ tr('简历', 'CV') }}</a>{% endif %}
-            {% if config.email %}<a class="hero-contact" href="mailto:{{ config.email }}">{{ config.email }}</a>{% endif %}
           </div>
         </div>
         {% if asset(config.photo) %}

@@ -1,0 +1,227 @@
+{% macro tr(zh, en) -%}{{ zh if lang == 'zh' else en }}{%- endmacro %}
+{% macro text(value) -%}{{ value | local(lang) }}{%- endmacro %}
+{% macro empty(label) -%}<p class="empty">{{ label }}</p>{%- endmacro %}
+{% macro paper_card(paper, citation=false) %}
+<article class="paper" data-paper data-topics="{{ paper.topics | join(' ') }}">
+  {% if asset(paper.teaser) %}<img class="teaser" src="{{ asset(paper.teaser) }}" alt="" loading="lazy">{% endif %}
+  <h3 class="item-title">{{ text(paper.title) }}</h3>
+  {% if paper.author %}<p class="meta">{{ paper.author | replace(' and ', ' · ') }}</p>{% endif %}
+  {% if paper.venue or paper.year %}<p class="venue">{{ [paper.venue, paper.year] | select | join(' · ') }}</p>{% endif %}
+  {% if text(paper.summary) %}<p>{{ text(paper.summary) }}</p>{% endif %}
+  {% if paper.topics %}
+  <ul class="tags">
+    {% for key in paper.topics if key in config.topics %}<li>{{ text(config.topics[key]) }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if asset(paper.pdf) or asset(paper.code) or asset(paper.url) or citation %}
+  <div class="paper-links">
+    {% if asset(paper.pdf) %}<a href="{{ asset(paper.pdf) }}">PDF</a>{% endif %}
+    {% if asset(paper.code) %}<a href="{{ asset(paper.code) }}">Code</a>{% endif %}
+    {% if asset(paper.url) %}<a href="{{ asset(paper.url) }}">{{ tr('论文链接', 'Publication') }}</a>{% endif %}
+    {% if citation %}
+    <details class="citation">
+      <summary>BibTeX</summary>
+      <pre><code>{{ paper.bibtex }}</code></pre>
+      <button type="button" data-copy data-done="{{ tr('已复制', 'Copied') }}">{{ tr('复制 BibTeX', 'Copy BibTeX') }}</button>
+    </details>
+    {% endif %}
+  </div>
+  {% endif %}
+</article>
+{% endmacro %}
+{% macro project_card(item) %}
+<article class="project">
+  {% if asset(item.teaser) %}<a href="{{ href('projects', item.slug) }}"><img class="teaser" src="{{ asset(item.teaser) }}" alt="{{ text(item.title) }}" loading="lazy"></a>{% endif %}
+  <h3 class="item-title"><a href="{{ href('projects', item.slug) }}">{{ text(item.title) }}</a></h3>
+  {% if text(item.summary) %}<p>{{ text(item.summary) }}</p>{% endif %}
+  {% if item.stack %}<ul class="tags">{% for technology in item.stack %}<li>{{ technology }}</li>{% endfor %}</ul>{% endif %}
+</article>
+{% endmacro %}
+{% macro feature(key, title, subtitle) %}
+<div class="feature">
+  <header class="feature-heading">
+    <span class="feature-icon {{ key }}" aria-hidden="true"><i></i></span>
+    <div><h3>{{ title }}</h3><p>{{ subtitle }}</p></div>
+    <a class="feature-link" href="{{ href(key) }}" aria-label="{{ title }} · {{ tr('查看全部', 'View all') }}"><span class="chevron"></span></a>
+  </header>
+  {{ caller() }}
+</div>
+{% endmacro %}
+{% set page_title = text(detail.title if detail else pages[page].title) %}
+{% set description = text((detail.summary if detail else none) or pages[page].description) %}
+<!doctype html>
+<html lang="{{ 'zh-CN' if lang == 'zh' else 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ text(config.name) }}{% if page != 'about' %} · {{ page_title }}{% endif %}</title>
+  <meta name="description" content="{{ description }}">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta property="og:title" content="{{ page_title }} · {{ text(config.name) }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:type" content="{{ 'article' if detail else 'website' }}">
+  {% if canonical %}
+  <link rel="canonical" href="{{ canonical }}">
+  {% endif %}
+  <link rel="alternate" hreflang="{{ 'zh-CN' if lang == 'zh' else 'en' }}" href="{{ canonical or './' }}">
+  <link rel="alternate" hreflang="{{ 'en' if lang == 'zh' else 'zh-CN' }}" href="{{ alternate_absolute or alternate }}">
+  <link rel="stylesheet" href="{{ asset('assets/site.css') }}">
+  <script defer src="{{ asset('assets/site.js') }}"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">{{ tr('跳到正文', 'Skip to content') }}</a>
+  <header class="masthead">
+    <div class="shell header-inner">
+      <a class="brand" href="{{ href('about') }}"><span class="brand-icon" aria-hidden="true"><i></i></span>{{ text(config.name) }}</a>
+      <nav aria-label="{{ tr('主导航', 'Main navigation') }}">
+        {% for key, entry in pages.items() %}
+        <a href="{{ href(key) }}"{% if key == page %} aria-current="{{ 'location' if detail else 'page' }}"{% endif %}>{{ text(entry.title) }}</a>
+        {% endfor %}
+      </nav>
+      <a class="language" href="{{ alternate }}" hreflang="{{ 'en' if lang == 'zh' else 'zh-CN' }}" aria-label="{{ tr('切换到英文', 'Switch to Chinese') }}">
+        <span class="{{ 'active-language' if lang == 'zh' }}" lang="zh-CN">中</span>
+        <span class="{{ 'active-language' if lang == 'en' }}" lang="en">EN</span>
+      </a>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    {% if page == 'about' %}
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span>{{ text(config.profile) }}</p>
+        <h1>{{ text(config.name) }}</h1>
+        <div class="bio prose">{{ pages.about.body | local(lang) | markdown }}</div>
+        <div class="hero-actions">
+          <a class="button primary" href="#selected">{{ tr('查看代表作', 'Explore selected work') }}</a>
+          <a class="button secondary" href="{{ href('cv') }}">{{ tr('英文简历', 'Curriculum Vitae') }}</a>
+          {% if config.email %}<a class="hero-contact" href="mailto:{{ config.email }}">{{ tr('联系我', 'Contact') }}</a>{% endif %}
+        </div>
+      </div>
+      <aside class="focus-panel" aria-label="{{ tr('研究方向', 'Research interests') }}">
+        {% if asset(config.photo) %}
+        <img class="profile-photo" src="{{ asset(config.photo) }}" alt="{{ text(config.name) }}">
+        {% else %}
+        <div class="focus-art" aria-hidden="true">
+          <div class="orbit orbit-outer"></div><div class="orbit orbit-inner"></div>
+          <div class="graph-line line-a"></div><div class="graph-line line-b"></div><div class="graph-line line-c"></div>
+          <span class="node node-core"></span><span class="node node-a"></span><span class="node node-b"></span><span class="node node-c"></span>
+        </div>
+        {% endif %}
+        <div class="focus-content">
+          <h2>{{ tr('研究方向', 'Research interests') }}</h2>
+          <ul>
+            {% for topic in config.topics.values() %}<li>{{ text(topic) }}</li>{% endfor %}
+          </ul>
+        </div>
+      </aside>
+    </section>
+    <div class="homepage-content">
+      <section id="selected" class="selected">
+        <header class="section-heading">
+          <h2>{{ tr('代表作', 'Selected work') }}</h2>
+        </header>
+        <div class="features">
+          {% call feature('publications', tr('学术论文', 'Publications'), tr('研究问题、方法与实验', 'Questions, methods, and experiments')) %}
+          {% for paper in selected_papers %}{{ paper_card(paper) }}{% else %}{{ empty(tr('精选论文待补充。', 'Selected publications will appear here.')) }}{% endfor %}
+          {% endcall %}
+          {% call feature('projects', tr('工程项目', 'Engineering projects'), tr('系统架构、实现与验证', 'Architecture, implementation, and evaluation')) %}
+          {% for item in selected_projects %}{{ project_card(item) }}{% else %}{{ empty(tr('精选项目待补充。', 'Selected projects will appear here.')) }}{% endfor %}
+          {% endcall %}
+        </div>
+      </section>
+      <section class="news">
+        <header class="section-heading"><h2>{{ tr('最新动态', 'News') }}</h2></header>
+        <div class="news-content">
+          {% for item in news %}
+          <article class="news-item">
+            {% if item.date %}<time datetime="{{ item.date }}">{{ item.date }}</time>{% endif %}
+            <h3 class="item-title">{{ text(item.title) }}</h3>
+            {% if item.body %}<div class="prose">{{ item.body | local(lang) | markdown }}</div>{% endif %}
+          </article>
+          {% else %}
+          <p class="empty">{{ tr('暂无动态。', 'No updates yet.') }}</p>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+    {% else %}
+    <div class="inner-page">
+      <header class="page-heading">
+        {% if detail %}<a class="back" href="{{ href(page) }}">{{ text(pages[page].title) }}</a>{% endif %}
+        <h1>{{ page_title }}</h1>
+        {% if description %}<p>{{ description }}</p>{% endif %}
+        {% if detail and detail.date %}<time datetime="{{ detail.date }}">{{ detail.date }}</time>{% endif %}
+      </header>
+      {% if detail %}
+      {% if detail.stack %}<ul class="tags">{% for technology in detail.stack %}<li>{{ technology }}</li>{% endfor %}</ul>{% endif %}
+      <div class="detail-links">
+        {% if asset(detail.code) %}<a class="button secondary" href="{{ asset(detail.code) }}">{{ tr('源代码', 'Source code') }}</a>{% endif %}
+        {% if asset(detail.demo) %}<a class="button secondary" href="{{ asset(detail.demo) }}">{{ tr('项目演示', 'Live demo') }}</a>{% endif %}
+      </div>
+      {% if asset(detail.teaser) %}<img class="detail-image" src="{{ asset(detail.teaser) }}" alt="{{ text(detail.teaser_alt) }}">{% endif %}
+      <div class="prose article-body">{{ detail.body | local(lang) | markdown }}</div>
+      {% elif page == 'publications' %}
+      {% if groups and config.topics %}
+      <div class="filters" hidden aria-label="{{ tr('按研究方向筛选', 'Filter by research area') }}">
+        <button type="button" data-filter="" aria-pressed="true">{{ tr('全部方向', 'All areas') }}</button>
+        {% for key, topic in config.topics.items() %}<button type="button" data-filter="{{ key }}" aria-pressed="false">{{ text(topic) }}</button>{% endfor %}
+      </div>
+      <p class="empty" data-no-matches role="status" hidden>{{ tr('这一研究方向暂无论文。', 'No publications in this research area yet.') }}</p>
+      {% endif %}
+      {% for year, papers in groups.items() %}
+      <section class="year-group" data-year>
+        <h2>{{ year or tr('年份待补充', 'Year pending') }}</h2>
+        <div class="year-papers">{% for paper in papers %}{{ paper_card(paper, true) }}{% endfor %}</div>
+      </section>
+      {% else %}{{ empty(tr('论文待补充。', 'Publications will appear here.')) }}{% endfor %}
+      {% elif page == 'projects' %}
+      <div class="project-list">
+        {% for item in projects %}{{ project_card(item) }}{% else %}{{ empty(tr('工程项目待补充。', 'Engineering projects will appear here.')) }}{% endfor %}
+      </div>
+      {% elif page == 'experience' %}
+      <ol class="timeline">
+        {% for item in experience %}
+        <li>
+          <p class="meta">{{ item.start }}{% if item.start %} – {{ item.end or tr('至今', 'Present') }}{% endif %}{% if item.kind %} · {{ text(item.kind) }}{% endif %}</p>
+          <h2 class="item-title">{{ text(item.title) }}</h2>
+          {% if item.organization %}<p class="venue">{{ text(item.organization) }}</p>{% endif %}
+          {% if item.summary %}<div class="prose">{{ item.summary | local(lang) | markdown }}</div>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      {% if not experience %}{{ empty(tr('科研、工作及学术服务经历待补充。', 'Research, work, and academic service will appear here.')) }}{% endif %}
+      {% elif page == 'notes' %}
+      <div class="note-list">
+        {% for item in notes %}
+        <article>
+          <time datetime="{{ item.date }}">{{ item.date }}</time>
+          <h2 class="item-title"><a href="{{ href('notes', item.slug) }}">{{ text(item.title) }}</a></h2>
+          {% if text(item.summary) %}<p>{{ text(item.summary) }}</p>{% endif %}
+        </article>
+        {% else %}{{ empty(tr('技术笔记待补充。', 'Technical notes will appear here.')) }}{% endfor %}
+      </div>
+      {% elif page == 'cv' %}
+      {% if asset(config.cv) %}
+      <div class="cv-actions">
+        <a class="button primary" href="{{ asset(config.cv) }}">{{ tr('打开 PDF', 'Open PDF') }}</a>
+        <a class="button secondary" href="{{ asset(config.cv) }}" download>{{ tr('下载 PDF', 'Download PDF') }}</a>
+      </div>
+      <iframe class="cv-frame" src="{{ asset(config.cv) }}" title="{{ tr('英文简历 PDF 预览', 'English CV PDF preview') }}" loading="lazy"></iframe>
+      {% else %}{{ empty(tr('英文简历待上传。', 'The English CV will be available here.')) }}{% endif %}
+      {% endif %}
+    </div>
+    {% endif %}
+  </main>
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <span>{{ text(config.name) }}</span>
+      <div class="footer-links">
+        {% if config.email %}<a href="mailto:{{ config.email }}">{{ tr('邮箱', 'Email') }}</a>{% endif %}
+        {% if asset(config.github) %}<a href="{{ asset(config.github) }}">GitHub</a>{% endif %}
+        {% if config.scholar_id %}<a href="https://scholar.google.com/citations?user={{ config.scholar_id | urlencode }}">Google Scholar</a>{% endif %}
+      </div>
+      <a href="#top" class="footer-top">{{ tr('返回顶部', 'Back to top') }}</a>
+    </div>
+  </footer>
+</body>
+</html>

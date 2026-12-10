@@ -1,0 +1,22 @@
+site_url: ""
+name:
+  zh: "个人主页"
+  en: "Academic Homepage"
+profile:
+  zh: "学术研究 · 软件工程"
+  en: "Research · Software Engineering"
+email: ""
+github: ""
+scholar_id: ""
+photo: assets/img/prof_pic.jpg
+cv: assets/pdf/CV.pdf
+topics:
+  agents:
+    zh: "大语言模型智能体"
+    en: "LLM Agents"
+  knowledge:
+    zh: "知识图谱"
+    en: "Knowledge Graphs"
+  engineering:
+    zh: "软件工程"
+    en: "Software Engineering"
